@@ -1,0 +1,80 @@
+name: Build NEMESIS packages
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    name: Mock tests and reproducible ZIPs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate Android shell scripts and run mocked regression tests
+        run: python3 tools/run_tests.py
+      - name: Build package, USB, and source ZIPs
+        run: python3 tools/build_packages.py
+      - name: Validate ZIPs, USB descriptor, and SHA-256 checksums
+        run: python3 tools/verify_artifacts.py
+      - name: Upload verified build files
+        uses: actions/upload-artifact@v4
+        with:
+          name: nemesis-package-builds
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 90
+
+  publish:
+    name: Publish GitHub Release
+    needs: test-and-build
+    # Publish on successful main-branch pushes, and on version tag pushes.
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download build ZIPs
+        uses: actions/download-artifact@v4
+        with:
+          name: nemesis-package-builds
+          path: dist
+      - name: Create or update versioned release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The ZIP filename contains the version; e.g. ...-v4.2.nemesis.zip.
+          package_zip=$(find dist -maxdepth 1 -type f -name '*.nemesis.zip' | sort | head -n 1)
+          if [[ -z "$package_zip" ]]; then
+            echo 'No NEMESIS archive found' >&2
+            exit 1
+          fi
+          version="${package_zip%.nemesis.zip}"
+          version="${version##*-v}"
+          tag="v${version}"
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            if [[ "$GITHUB_REF_NAME" != "$tag" ]]; then
+              echo "Tag $GITHUB_REF_NAME does not match package version $tag" >&2
+              exit 1
+            fi
+          fi
+          note="Automatically built and tested from commit ${GITHUB_SHA}. **Experimental:** v4.2 has not been physically validated on a car. Transaction 82 is undocumented."
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$tag" dist/* --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$tag" dist/* --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "HKMC Factory 82 NEMESIS ${tag}" --notes "$note"
+          fi
