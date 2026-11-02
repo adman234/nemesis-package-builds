@@ -35,9 +35,12 @@ def build(pkg_dir: Path, out_dir: Path) -> list[Path]:
         cfg.read_file(file)
     manifest = cfg['nemesis']
     pkg_id = manifest.get('id', '').strip()
-    version = manifest.get('version', '').strip()
-    if not pkg_id or not version:
-        raise ValueError(f'{pkg_dir}: NEMESIS.data needs id and version')
+    descriptor_version = manifest.get('version', '').strip()
+    version = manifest.get('package-version', '').strip()
+    if not pkg_id or descriptor_version != '1.1' or not version:
+        raise ValueError(f'{pkg_dir}: requires id, version=1.1 and package-version')
+    if not all(p.isdigit() for p in version.split('.')):
+        raise ValueError(f'{pkg_dir}: invalid package-version {version!r}')
     setting = json.loads((pkg_dir / 'build.json').read_text())
     stem = setting['artifact_stem']
     if not stem or any(ch in stem for ch in '/\\ '):
@@ -58,7 +61,7 @@ def build(pkg_dir: Path, out_dir: Path) -> list[Path]:
             add_zip(z, relative, path.read_bytes(), executable=path.suffix == '.sh')
 
     output_usb = out_dir / f'{artifact}.USB.zip'
-    usb_descriptor = ('[nemesis]\nversion=' + version + '\ntype=install\n'
+    usb_descriptor = ('[nemesis]\nversion=1.1\ntype=install\n'
                       'path=packages/' + output_pkg.name + '\n').encode('utf-8')
     with ZipFile(output_usb, 'w') as z:
         add_zip(z, 'NEMESIS.data', usb_descriptor)

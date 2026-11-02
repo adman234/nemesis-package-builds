@@ -1,8 +1,14 @@
 [nemesis]
 id=local.hkmc.factory82
 name=HKMC Factory 82 - Boot-Ready Wake Monitor
-version=4.2
-types=application,service
+version=1.1
+type=application,service
+package-version=4.2.1
+short-desc=Dismisses the infotainment startup confirmation screen
+detailed-desc=Automatically dismisses the HKMC startup prompt after Android is ready. Monitors cold boots and display wake. Experimental; firmware-dependent, and may briefly show the prompt. Uninstall stops future calls only.
+os=any
+models=any
+depends=
 preuninstall=scripts/preuninstall.sh
 
 [app.0]

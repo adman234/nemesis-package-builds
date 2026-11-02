@@ -3,6 +3,7 @@
 import argparse
 import configparser
 import hashlib
+import re
 from io import StringIO
 from pathlib import Path, PurePosixPath
 from zipfile import ZipFile
@@ -57,7 +58,18 @@ def main():
             cfg = parse_ini(pkg.read('NEMESIS.data'))
             assert cfg.has_section('nemesis')
             assert cfg['nemesis'].get('id', '').strip(), 'Missing package ID'
-            assert cfg['nemesis'].get('version', '').strip(), 'Missing version'
+            meta = cfg['nemesis']
+            assert meta.get('version') == '1.1', 'Package must use descriptor version 1.1'
+            version = meta.get('package-version', '')
+            assert re.fullmatch(r'[0-9]+(?:\.[0-9]+)*', version), 'Invalid package-version'
+            assert stem.endswith('-v' + version), 'Artifact filename does not match package-version'
+            assert meta.get('type', '').strip(), 'Missing 1.1 type field'
+            assert not meta.get('types'), 'Legacy types key should not be used for 1.1'
+            assert meta.get('short-desc', '').strip(), 'Missing short-desc'
+            assert len(meta['short-desc']) <= 64, 'short-desc too long'
+            assert len(meta.get('detailed-desc', '')) <= 256, 'detailed-desc too long'
+            assert meta.get('os') and meta.get('models'), 'Missing compatibility metadata'
+            assert 'depends' in meta, 'Missing depends field' 
             for hook in ('preinstall', 'postinstall', 'preuninstall', 'postuninstall'):
                 if cfg['nemesis'].get(hook):
                     assert cfg['nemesis'][hook] in pkgfiles, f'Missing hook: {hook}'
@@ -74,6 +86,7 @@ def main():
             assert usbfiles == ['NEMESIS.data', expected_zip_name], f'USB layout changed: {usbfiles}'
             installer = parse_ini(usb.read('NEMESIS.data'))
             assert installer['nemesis']['type'] == 'install'
+            assert installer['nemesis']['version'] == '1.1'
             assert installer['nemesis']['path'] == expected_zip_name
             assert usb.read(expected_zip_name) == pkg_path.read_bytes(), 'USB embedded ZIP does not match'
             print(f'PASS: {stem}: packaged members, source equality, USB descriptor, integrity')
