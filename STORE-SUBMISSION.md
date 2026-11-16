@@ -5,11 +5,11 @@ Upstream instructions: <https://github.com/xwtk/hmg_nemesis/blob/main/07-Submit-
 
 ## Upload checklist
 
-- Package archive: GitHub Releases `hkmc.factory82.bootready-v4.2.1.nemesis.zip`
+- Package archive: GitHub Releases `hkmc.factory82.bootready-v4.3.0.nemesis.zip`
 - Repository: <https://github.com/armandodollia/nemesis-package-builds>
 - Package id: `local.hkmc.factory82` (unchanged across upgrades)
 - Descriptor: `version=1.1`
-- Package release: `package-version=4.2.1`
+- Package release: `package-version=4.3.0`
 - Package type: `application,service`
 - Version policy: increment `package-version` for every future submission
 - Device compatibility: `os=any`, `models=any` are placeholders because the tested device's precise values are unknown; narrow them after testing.

@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# HKMC factory transaction 82: boot-ready NEMESIS service, v4.2.
+# HKMC factory transaction 82: boot-ready NEMESIS service, v4.3.
 # Requires NEMESIS's "restart" mode because this is a long-running monitor.
 # One Binder command per observed head-unit wake, not per Linux kernel boot.
 # No boot_id de-duplication. Never assume that Binder method 82 has an inverse.
@@ -268,7 +268,7 @@ LAST_SEEN_UPTIME=0
 LAST_DISPLAY=unknown
 INITIAL=1
 DISPLAY_STATE=unknown
-log "wake monitor v4.2 boot-ready started; boot_id=$BOOT_ID; session=$SESSION"
+log "wake monitor v4.3 boot-ready started; boot_id=$BOOT_ID; session=$SESSION"
 log "mode=restart; polling ${POLL}s; minimum cold uptime ${MIN_BOOT_UPTIME}s; boot-readiness gate; default fast startup mode 1"
 
 while :; do

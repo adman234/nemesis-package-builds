@@ -55,7 +55,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          # The ZIP filename contains the version; e.g. ...-v4.2.nemesis.zip.
+          # The ZIP filename contains the version; e.g. ...-v4.3.0.nemesis.zip.
           package_zip=$(find dist -maxdepth 1 -type f -name '*.nemesis.zip' | sort | head -n 1)
           if [[ -z "$package_zip" ]]; then
             echo 'No NEMESIS archive found' >&2

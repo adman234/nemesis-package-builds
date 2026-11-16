@@ -5,7 +5,7 @@ STATE=/data/nemesis/state/local.hkmc.factory82
 LOG=/data/nemesis/logs/local.hkmc.factory82/apply.log
 SESSION=/data/local/tmp/hkmc.factory82.session
 
-printf 'HKMC Factory 82 wake monitor v4.2 boot-ready diagnostics\n'
+printf 'HKMC Factory 82 wake monitor v4.3 boot-ready diagnostics\n'
 printf 'Current date: '; date
 printf 'Current uptime: '; cat /proc/uptime 2>/dev/null
 printf 'Android boot complete: '; /system/bin/getprop sys.boot_completed 2>/dev/null

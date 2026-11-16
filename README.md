@@ -4,12 +4,12 @@ Community-maintained, experimental NEMESIS packages for Hyundai/Kia Gen5W
 infotainment systems. Not affiliated with Hyundai, Kia, or the upstream NEMESIS
 project.
 
-## HKMC Startup Confirmation Auto-Dismiss (v4.2.1)
+## HKMC Startup Confirmation Auto-Dismiss (v4.3.0)
 
 On compatible systems, automatically dismisses the startup confirmation/warning
 screen that normally requires a tap before the infotainment interface is
 usable. The screen may briefly appear first. On a 2022 Kia EV6, an earlier v4
-implementation worked; v4.2.1 (metadata-only update to the v4.2 runtime) has been tested with mocked Android services, not
+implementation worked; v4.3.0 (cleanup release; the Binder logic is the same as v4.2) has been tested with mocked Android services, not
 physically tested on a car. Transaction `82` is undocumented, and compatibility
 may vary by model and firmware.
 
@@ -19,9 +19,9 @@ may vary by model and firmware.
 
 | Artifact | Purpose |
 | --- | --- |
-| `hkmc.factory82.bootready-v4.2.1.USB.zip` | Easiest installation; extract onto a USB drive |
-| `hkmc.factory82.bootready-v4.2.1.nemesis.zip` | Installable NEMESIS package used by USB descriptor or CLI |
-| `hkmc.factory82.bootready-v4.2.1.source.zip` | Source snapshot, including tests/build tooling |
+| `hkmc.factory82.bootready-v4.3.0.USB.zip` | Easiest installation; extract onto a USB drive |
+| `hkmc.factory82.bootready-v4.3.0.nemesis.zip` | Installable NEMESIS package used by USB descriptor or CLI |
+| `hkmc.factory82.bootready-v4.3.0.source.zip` | Source snapshot, including tests/build tooling |
 | `SHA256SUMS` | File checksums for integrity verification |
 
 ### Install with USB
@@ -35,7 +35,7 @@ may vary by model and firmware.
    USB root/
      NEMESIS.data
      packages/
-       hkmc.factory82.bootready-v4.2.1.nemesis.zip
+       hkmc.factory82.bootready-v4.3.0.nemesis.zip
    ```
 4. Insert the USB into the infotainment USB port while parked and confirm the
    installation/update dialog when Android is available.
@@ -64,7 +64,7 @@ ZIPs—are committed to this repository.
 ### Important limitations
 
 - Only an earlier v4 implementation was observed to dismiss the startup prompt
-  on a 2022 Kia EV6; **v4.2.1 is not yet vehicle-tested**.
+  on a 2022 Kia EV6; **v4.3.0 is not yet vehicle-tested**.
 - The Binder transaction and its full side effects are undocumented.
 - A `Parcel(00000000)` response alone does not prove the prompt was dismissed.
 - No inverse transaction has been established. Uninstallation doesn't reverse
@@ -79,8 +79,8 @@ ZIPs—are committed to this repository.
 
 ### New Package Store submission (NEMESIS 1.16+)
 
-This package uses descriptor **`version=1.1`** and package release **`package-version=4.2.1`**.
-The service still identifies itself as v4.2; no Binder behavior has changed.
+This package uses descriptor **`version=1.1`** and package release **`package-version=4.3.0`**.
+The service identifies itself as v4.3; no Binder behavior has changed from v4.2.
 The `type`, `short-desc`, `detailed-desc`, `os`, `models` and `depends` fields
 are included for Store display and compatibility. `os=any` and `models=any`
 currently mean that **we have not collected enough device fingerprints to
